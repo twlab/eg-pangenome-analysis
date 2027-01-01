@@ -1,0 +1,29 @@
+task	browser	observation
+Inspect graph paths	WashU (EG3)	Linear, tube and variant views
+Inspect graph paths	JBrowse 2	Tube map and aligned lanes
+Inspect graph paths	Graphoscope	Graph and base-level pileup
+Inspect graph paths	UCSD PGB	Minigraph overview and sequence tube map
+Identify donor paths	WashU (EG3)	Path index for the graph
+Identify donor paths	JBrowse 2	Companion index or named graph slice
+Identify donor paths	Graphoscope	Named walks in local GFA slices
+Identify donor paths	UCSD PGB	Assembly, gene and local ancestry tracks
+Inspect the two 5mC scores	WashU (EG3)	One selection showed both scores
+Inspect the two 5mC scores	JBrowse 2	Separate hovers on two BigWig tracks
+Inspect the two 5mC scores	Graphoscope	External join of named walks to scores
+Inspect the two 5mC scores	UCSD PGB	No control found
+Pair CpGs and compute the difference	WashU (EG3)	One selection linked both bases and showed the difference
+Pair CpGs and compute the difference	JBrowse 2	External script used alignments, sequences and scores
+Pair CpGs and compute the difference	Graphoscope	External script used graph paths and bedGraph scores
+Pair CpGs and compute the difference	UCSD PGB	No paired readout found
+Distinguish CG from CA	WashU (EG3)	CpG loss label, no delta shown
+Distinguish CG from CA	JBrowse 2	External sequence check
+Distinguish CG from CA	Graphoscope	Pileup showed the differing base
+Distinguish CG from CA	UCSD PGB	No CpG loss label found
+View accessibility and RNA	WashU (EG3)	Native and projected tracks on both paths
+View accessibility and RNA	JBrowse 2	Six configured BigWig tracks on aligned lanes
+View accessibility and RNA	Graphoscope	External join to intervals
+View accessibility and RNA	UCSD PGB	No control found
+Revisit the result	WashU (EG3)	Six links restored the selected CpG
+Revisit the result	JBrowse 2	Session restored one selected feature and both tracks
+Revisit the result	Graphoscope	Downloaded named graphs retained all three paths
+Revisit the result	UCSD PGB	A locus link reopened the requested region

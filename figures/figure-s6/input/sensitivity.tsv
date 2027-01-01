@@ -1,0 +1,11 @@
+panel	subset	nA	nB	sites	error_reduction_pct
+initial	all	14	14	82	46.28435737666926
+initial	inside_SVA_E	14	14	80	46.770806417194834
+initial	stable_in_repeat	14	14	78	48.256032468485735
+initial	stable_in_repeat_no_trough	14	14	77	29.662639046406937
+initial	shifted_inside	14	14	43	31.105798022873678
+additional	all	43	28	82	53.12519198211972
+additional	inside_SVA_E	43	28	80	53.48043769886517
+additional	stable_in_repeat	43	28	78	54.030935837508224
+additional	stable_in_repeat_no_trough	43	28	77	35.77301861498076
+additional	shifted_inside	43	28	43	36.25101712915547

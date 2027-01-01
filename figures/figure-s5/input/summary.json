@@ -1,0 +1,90 @@
+{
+  "source": "chr6:31498631",
+  "target": "chr6:43313166",
+  "mismatches0": [
+    [
+      74,
+      "T",
+      "C"
+    ]
+  ],
+  "MICB_CpG_offsets0": [
+    4,
+    12,
+    20,
+    29,
+    36,
+    49,
+    57,
+    81,
+    89,
+    113,
+    133,
+    137,
+    143,
+    145,
+    149
+  ],
+  "other_CpG_offsets0_in_query_orientation": [
+    4,
+    12,
+    20,
+    29,
+    36,
+    49,
+    57,
+    74,
+    81,
+    89,
+    113,
+    133,
+    137,
+    143,
+    145,
+    149
+  ],
+  "flow": {
+    "comparison_paths": 94,
+    "no_MICB_insertion": 78,
+    "comparison_missing": 1,
+    "included": 14,
+    "MICB_missing": 1
+  },
+  "panels": {
+    "all": {
+      "n": 14,
+      "MICB_percent": 5.442380948293777,
+      "other_percent": 61.94138094130017,
+      "mean_difference_pp": 56.498999993006386,
+      "median_difference_pp": 59.03066673278809,
+      "minimum_difference_pp": 14.210000133514402,
+      "maximum_difference_pp": 87.68133290608723,
+      "positive": 14
+    },
+    "initial": {
+      "n": 5,
+      "MICB_percent": 6.141066646575927,
+      "other_percent": 57.31079998016357,
+      "mean_difference_pp": 51.169733333587644,
+      "median_difference_pp": 58.41333347956339,
+      "minimum_difference_pp": 21.571333535512288,
+      "maximum_difference_pp": 62.57599980036417,
+      "positive": 5
+    },
+    "additional": {
+      "n": 9,
+      "MICB_percent": 5.054222227025916,
+      "other_percent": 64.51392591970938,
+      "mean_difference_pp": 59.45970369268347,
+      "median_difference_pp": 59.07466665903728,
+      "minimum_difference_pp": 14.210000133514402,
+      "maximum_difference_pp": 87.68133290608723,
+      "positive": 9
+    }
+  },
+  "loci": 88,
+  "sequences": 132,
+  "long_enough": 94,
+  "best_matching_bp": 152,
+  "aligned_bp": 153
+}

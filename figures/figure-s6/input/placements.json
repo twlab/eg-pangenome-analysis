@@ -1,0 +1,148 @@
+{
+  "locus": "chr20:5287770",
+  "change_bp": 40,
+  "node": [
+    "110256190+"
+  ],
+  "B_only": [
+    885,
+    897,
+    901
+  ],
+  "unchanged_offsets": 37,
+  "shifted_offsets": 45,
+  "shifted_at_wrong_CpG_if_no_offset_correction": [
+    885,
+    925,
+    984,
+    1010,
+    1050,
+    1100
+  ],
+  "gap_starts_on_B": [
+    854,
+    855,
+    856,
+    857,
+    858,
+    859,
+    860,
+    861,
+    862,
+    863,
+    864,
+    865,
+    866,
+    867,
+    868,
+    869,
+    870,
+    871,
+    872,
+    873,
+    874,
+    875,
+    876,
+    877,
+    878,
+    879,
+    880
+  ],
+  "graph_consistent_gaps": [
+    863,
+    864,
+    865,
+    866,
+    867,
+    868,
+    869,
+    870,
+    871,
+    872,
+    873,
+    874,
+    875,
+    876,
+    877,
+    878,
+    879,
+    880
+  ],
+  "short_offsets_sensitive_to_placement": [
+    857,
+    861
+  ],
+  "gap_split_CGs": {
+    "858": 857,
+    "862": 861
+  },
+  "original": {
+    "n_A": 14,
+    "n_B": 14,
+    "all": {
+      "cpgs": 82,
+      "reduction": 0.4628435737666926
+    },
+    "stable": {
+      "cpgs": 80,
+      "reduction": 0.47722385713554094
+    },
+    "stable_without_deepest_site": {
+      "cpgs": 79,
+      "reduction": 0.2927263311995041
+    },
+    "shifted_only": {
+      "cpgs": 45,
+      "reduction": 0.3031115642478974
+    },
+    "unshifted_only": {
+      "cpgs": 37,
+      "reduction": 0.5693232968149655
+    },
+    "A": {
+      "lowest_group_mean_offset": 232,
+      "lowest_group_mean": 14.170714173998151,
+      "mean_all": 85.52621100090106
+    },
+    "B": {
+      "lowest_group_mean_offset": 232,
+      "lowest_group_mean": 17.78500008583069,
+      "mean_all": 84.63735205828105
+    }
+  },
+  "fresh_both": {
+    "n_A": 43,
+    "n_B": 28,
+    "all": {
+      "cpgs": 82,
+      "reduction": 0.5312519198211972
+    },
+    "stable": {
+      "cpgs": 80,
+      "reduction": 0.5366376095428314
+    },
+    "stable_without_deepest_site": {
+      "cpgs": 79,
+      "reduction": 0.35389551282480813
+    },
+    "shifted_only": {
+      "cpgs": 45,
+      "reduction": 0.3553672909028268
+    },
+    "unshifted_only": {
+      "cpgs": 37,
+      "reduction": 0.6483150271478384
+    },
+    "A": {
+      "lowest_group_mean_offset": 232,
+      "lowest_group_mean": 17.75302334718926,
+      "mean_all": 85.66867576711095
+    },
+    "B": {
+      "lowest_group_mean_offset": 232,
+      "lowest_group_mean": 19.26392870289939,
+      "mean_all": 85.42610215060802
+    }
+  },
+  "sampleIDs": 99
+}

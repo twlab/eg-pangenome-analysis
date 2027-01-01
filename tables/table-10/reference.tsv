@@ -1,0 +1,8 @@
+Task	WashU (EG3)	JBrowse 2	Graphoscope	UCSD PGB
+Inspect graph paths	Linear, tube and variant views	Tube map and aligned lanes	Graph and base-level pileup	Minigraph overview and sequence tube map
+Identify donor paths	Path index for the graph	Companion index or named graph slice	Named walks in local GFA slices	Assembly, gene and local ancestry tracks
+Inspect the two 5mC scores	One selection showed both scores	Separate hovers on two BigWig tracks	External join of named walks to scores	No control found
+Pair CpGs and compute the difference	One selection linked both bases and showed the difference	External script used alignments, sequences and scores	External script used graph paths and bedGraph scores	No paired readout found
+Distinguish CG from CA	CpG loss label, no delta shown	External sequence check	Pileup showed the differing base	No CpG loss label found
+View accessibility and RNA	Native and projected tracks on both paths	Six configured BigWig tracks on aligned lanes	External join to intervals	No control found
+Revisit the result	Six links restored the selected CpG	Session restored one selected feature and both tracks	Downloaded named graphs retained all three paths	A locus link reopened the requested region

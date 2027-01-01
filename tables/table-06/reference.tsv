@@ -1,0 +1,7 @@
+Reader	Action	Display (ms)	GETs	Active	Final	RSS
+Serial	Open	2,999 (2,882–3,486)	29	2,786	28	867
+Serial	Zoom	214 (210–216)	0	0	21	941
+Serial	Pan	234 (233–249)	0	0	24	949
+Parallel	Open	2,365 (2,249–3,366)	28	2,163	27	868
+Parallel	Zoom	216 (213–226)	0	0	24	941
+Parallel	Pan	234 (234–250)	0	0	23	948

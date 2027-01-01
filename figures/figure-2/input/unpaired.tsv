@@ -1,0 +1,4 @@
+locus	sample	graph_cpg	first_bases	second_bases	side	distance1	distance2	reason
+chr7:157558083	HG02976	179112253+:122/179112254+:1	CG	CA	right	281	281	direct_path_CA
+chr7:157558083	HG03516	179112253+:122/179112254+:1	CG	CA	right	281	281	direct_path_CA
+chr7:157558083	NA19338	179112253+:122/179112254+:1	CG	CA	right	281	281	direct_path_CA

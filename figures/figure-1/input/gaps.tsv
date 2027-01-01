@@ -1,0 +1,3 @@
+path	kind	ref_after	missing_ref_bases	donor_after	missing_donor_bases
+HG00438#1	within record	31498446	26	31450187	0
+HG00438#1	between records	31498593	0	31450308	178

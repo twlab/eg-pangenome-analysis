@@ -1,0 +1,9 @@
+Test	Shifts	Eligible	Retained	Lower error	Median (%)
+Within path	All	88	64	58 → 59	30.81 → 29.22
+Sites removed	All	—	20	17 → 18	20.73 → 19.74
+Within path	≤8 bp	88	78	70 → 70	28.80 → 26.51
+Sites removed	≤8 bp	—	24	21 → 21	16.65 → 15.15
+Across lengths	All	44	37	32 → 32	31.35 → 31.02
+Sites removed	All	—	12	9 → 9	38.23 → 21.72
+Across lengths	≤8 bp	44	41	36 → 36	31.02 → 30.19
+Sites removed	≤8 bp	—	10	8 → 8	21.03 → 9.62
