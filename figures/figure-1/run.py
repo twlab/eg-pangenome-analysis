@@ -1,6 +1,6 @@
-"""Reproduce Figure 1 from MICB and autosomal CpG placements."""
+"""Reproduce Figure 1 from MICB site assignments and the Table 12 observations."""
 import csv
-from collections import Counter
+import sys
 from statistics import mean
 from pathlib import Path
 import numpy as np
@@ -13,6 +13,10 @@ from matplotlib.patches import Rectangle
 HERE = Path(__file__).resolve().parent
 INPUT = HERE / "input"
 OUTPUT = HERE / "output"
+
+# Recompute panel d from source paths and scores even when Table 12 has not been run.
+sys.path.insert(0, str(HERE.parents[1] / "tables" / "table-12"))
+from sensitivity import figure_inputs
 
 
 def read(name):
@@ -42,7 +46,6 @@ mpl.rcParams.update(
 )
 ink, grey, pale, rule = "#142D42", "#435A70", "#EFF3F6", "#B5C7D2"
 purple, ochre, green, blue = "#653598", "#A14813", "#006F67", "#165C99"
-pc, gc = "#EFE8FA", "#DEEFEC"
 
 
 def txt(ax, x, y, label, sz=6.8, c=ink, b=False, h="left", **kw):
@@ -175,9 +178,12 @@ def micb():
             )
         )
     assert [r[3] for r in intervals] == [14, 15] and intervals[1][2] - start == 38
-    assert sorted(members) == list(range(-8, 10))
+    assert len(boundaries) == len(members) == 18 and sorted(members) == list(range(-8, 10))
+    assert all(int(r["first_Coord1"]) - int(r["shift_bp"]) == intervals[1][2] for r in boundaries)
+    assert len(set.union(*members.values())) == 17
     stable = set.intersection(*members.values())
     assert len(stable) == 13 and len(members[-8]) == 15
+    assert round(mean(scores[c] for c in stable), 2) == 5.51
     assert len(members[-8] - members[0]) == len(members[0] - members[-8]) == 2
     means = {k: mean(scores[c] for c in members[k]) for k in (0, -8)}
     assert [round(means[k], 2) for k in (0, -8)] == [6.97, 4.78]
@@ -185,51 +191,163 @@ def micb():
         f"MICB: {len(changes)}/{len(shared)} placements changed. Graph {means[0]:.2f}%, −8 bp {means[-8]:.2f}%."
     )
     write("boundaries", boundaries)
-    return changes, intervals
+    exchange = [
+        dict(action=action, native_C_1based=c, ONT_5mC_percent=scores[c])
+        for action, removed_from, kept_in in [("enter", 0, -8), ("leave", -8, 0)]
+        for c in sorted(members[kept_in] - members[removed_from])
+    ]
+    assert [r["native_C_1based"] for r in exchange] == [31450339, 31450343, 31450517, 31450521]
+    assert [round(r["ONT_5mC_percent"], 2) for r in exchange] == [0, 0, 15.62, 17.24]
+    assert (
+        abs(
+            sum(r["ONT_5mC_percent"] * (1 if r["action"] == "enter" else -1) for r in exchange) / 15
+            - (means[-8] - means[0])
+        )
+        < 1e-10
+    )
+    write("exchanged", exchange)
+    return changes, intervals, exchange
 
 
-def windows():
-    """Tally the 44 windows and compare three calls at each native CpG."""
-    attempts = read("attempts")
-    passed = {(r["chr"], r["stratum"], r["sample"]) for r in attempts if r["status"] == "ok"}
-    assert len(attempts) == 264 and len(passed) == 188
-    counts = Counter()
-    seen = set()
-    for r in read("native-cpg"):
-        path = (r["chr"], r["stratum"], r["sample"])
-        key = (*path, r["contig"], r["c0"])
-        assert path in passed and key not in seen
-        seen.add(key)
-        calls = {r[k] for k in ("graph_ref_c0", "forward_ref_c0", "reversed_ref_c0")}
-        if len(calls) > 1:
-            counts["disagree"] += 1
-            assert r["chr"] == "chr17" and r["stratum"] == "maximum"
-        elif calls == {"NA"}:
-            counts["unmapped"] += 1
-        else:
-            counts["concordant"] += 1
-    assert counts == dict(concordant=2127, unmapped=47, disagree=12)
-    write("concordance", [dict(native_cpgs=len(seen), **counts)])
-    eligible = []
-    for stratum in ["median", "maximum"]:
-        for chrom in range(1, 23):
-            group = [r for r in attempts if r["chr"] == f"chr{chrom}" and r["stratum"] == stratum]
-            assert len(group) == len({r["sample"] for r in group}) == 6
-            eligible.append(
-                dict(
-                    chr=f"chr{chrom}",
-                    stratum=stratum,
-                    attempts=len(group),
-                    eligible=sum(r["status"] == "ok" for r in group),
-                )
+def sensitivity():
+    """Check the pooled results against all 88 selected loci in each range."""
+    ranges, by_locus = figure_inputs()
+    index = {(r["scope"], r["metric"]): r for r in ranges}
+    assert len(index) == len(ranges) == 20
+    cells = {(r["scope"], r["locus"]): r for r in by_locus}
+    assert len(cells) == len(by_locus) == 176
+    loci = {r["locus"] for r in by_locus}
+    assert len(loci) == 88
+    metrics = ("any_ge1", "equal_ge1", "anchored_ge1")
+    scopes = ("all", "within_8")
+    for locus in loci:
+        full, nearby = (cells[s, locus] for s in scopes)
+        assert all(full[key] == nearby[key] for key in ("all", "complete"))
+        assert all(int(full[key]) >= int(nearby[key]) for key in metrics)
+        for r in (full, nearby):
+            assert int(r["all"]) >= int(r["complete"]) > 0
+            assert (
+                int(r["complete"])
+                >= int(r["any_ge1"])
+                >= int(r["equal_ge1"])
+                >= int(r["anchored_ge1"])
+                >= 0
             )
-    write("eligibility", eligible)
-    return eligible, counts
+            assert int(r["complete_swap"]) >= int(r["equal_ge1"])
+    data = {}
+    for scope in scopes:
+        group = [cells[scope, l] for l in loci]
+        total = sum(int(r["all"]) for r in group)
+        complete = sum(int(r["complete"]) for r in group)
+        assert (total, complete) == (3980, 3833)
+        for m in metrics:
+            row = index[scope, m]
+            num = sum(int(r[m]) for r in group)
+            assert num == int(row["n"]) and sum(int(r[m]) > 0 for r in group) == int(
+                row["positive_loci"]
+            )
+            assert int(row["denominator"]) == complete and int(row["eligible_loci"]) == len(loci)
+            percent = 100 * num / complete
+            assert abs(percent - float(row["pooled_pct"])) <= 0.0005
+            data[scope, m] = dict(
+                scope=scope,
+                metric=m,
+                n=num,
+                complete=complete,
+                percent=percent,
+                loci=int(row["positive_loci"]),
+            )
+    assert [d["n"] for d in data.values()] == [1136, 1024, 866, 638, 471, 320]
+    write("sensitivity", list(data.values()))
+    return data
+
+
+def annotate_sites(c, exchange):
+    # Vector callouts above the highlighted marks in the unmodified browser capture.
+    # Targets are the marker centers in the 4615 x 1320 original, measured in pixels.
+    marks = [(231, 837), (321, 837), (4215.5, 762), (4305, 754)]
+    for i, (action, x, title) in enumerate(
+        [("enter", 22, "Two CpGs enter"), ("leave", 152, "Two CpGs leave")]
+    ):
+        sites = exchange[2 * i : 2 * i + 2]
+        assert all(site["action"] == action for site in sites)
+        numbers = [f"{r['ONT_5mC_percent']:.2f}%" for r in sites]
+        h = "left" if i == 0 else "right"
+        txt(c, x, 16.2, title, 7.3, ink, True, h, zorder=4)
+        txt(c, x, 19.4, " and ".join(numbers), 7, ink, False, h, zorder=4)
+        for j, (px, py) in enumerate(marks[2 * i : 2 * i + 2]):
+            xx = px * 175 / 4615
+            yy = py * 170 / 4615
+            start = x + (-1.4 if i == 0 else 1.4)
+            corner = 20.3 if i == 0 else 153.7
+            c.plot(
+                [start, corner, xx, xx],
+                [
+                    17 + 1.8 * (j if i == 0 else 1 - j),
+                    17 + 1.8 * (j if i == 0 else 1 - j),
+                    yy - 4.2,
+                    yy - 1.5,
+                ],
+                color=ink,
+                lw=0.62,
+                solid_capstyle="butt",
+                zorder=3,
+            )
+
+
+def compare(d):
+    # All comparisons use a common set of complete donor-locus observations.
+    vals = sensitivity()
+    total = vals["all", "any_ge1"]["complete"]
+    d.set_ylim(31, 0)
+    txt(d, 0, 2.6, "Placements compared", 7.2, ink, True)
+    txt(d, 0, 6.7, f"{total:,} donor–locus observations", 6.6, grey)
+    txt(d, 87.5, 2.6, "Change in mean 5mC ≥1 percentage point", 7.1, ink, True, "center")
+    heads = [
+        ("all", "Full range", green, "o", False),
+        ("within_8", "Within ±8 bp", grey, "s", True),
+    ]
+    for pos, (_, label, col, shape, opened) in zip((71, 102), heads):
+        pt(d, pos - 9.8, 6.75, col, shape, size=4.2, opened=opened)
+        txt(d, pos - 7.6, 6.75, label, 6.8, col, True)
+
+    def xp(x):
+        return 124 + x * 1.6
+
+    for x in range(0, 31, 10):
+        txt(d, xp(x), 6.75, f"{x}%", 6.4, grey, False, "center")
+        line(d, xp(x), 9, xp(x), 30, rule, 0.4)
+    line(d, 0, 9, 175, 9)
+    line(d, 0, 30, 175, 30)
+    bar(d, 0, 23.1, 175, 6.9, "#E7F3F1")
+    for j, (metric, label) in enumerate(
+        [
+            ("any_ge1", "Any two placements"),
+            ("equal_ge1", "Any two with equal CpG counts"),
+            ("anchored_ge1", "Graph vs. alternative with equal count"),
+        ]
+    ):
+        y = 12.5 + j * 7
+        key = j == 2
+        txt(d, 0.9, y, label, 7.0, ink, key)
+        line(
+            d,
+            xp(vals["within_8", metric]["percent"]),
+            y,
+            xp(vals["all", metric]["percent"]),
+            y,
+            green if key else grey,
+            0.85 if key else 0.6,
+        )
+        for pos, (scope, _, col, shape, opened) in zip((71, 102), heads):
+            rec = vals[scope, metric]
+            pct = rec["percent"]
+            txt(d, pos, y, f"{rec['n']:,}  ({pct:.1f}%)", 7.2, col, key, "center")
+            pt(d, xp(pct), y, col, shape, size=4.8 if key else 4.1, opened=opened)
 
 
 def render():
-    changes, intervals = micb()
-    eligible, counts = windows()
+    changes, intervals, exchange = micb()
     # Preserve original pixel arrays. The first viewport excludes only the toolbar and footer.
     tube = plt.imread(INPUT / "micb.png")
     check = plt.imread(INPUT / "micb-s-8-detail.png")
@@ -238,7 +356,7 @@ def render():
     scale = 170 / tube.shape[1]
     h1 = scale * (stop - top)
     h3 = 170 * check.shape[0] / check.shape[1]
-    fig, (a, b, c, d) = plate([h1, 40, h3, 29])
+    fig, (a, b, c, d) = plate([h1, 40, h3, 31])
     a.imshow(
         tube,
         extent=(0, 175, (tube.shape[0] - top) * scale, -top * scale),
@@ -247,8 +365,10 @@ def render():
         aspect="auto",
     )
     a.set_ylim(h1, 0)
+    assert check.shape[:2] == (1320, 4615)
     c.imshow(check, extent=(0, 175, h3, 0), origin="upper", interpolation="none", aspect="auto")
     c.set_ylim(h3, 0)
+    annotate_sites(c, exchange)
 
     # Compare the two actual alignments. These coordinates differ from the shift in c.
     b.set_ylim(44, 4)
@@ -291,39 +411,7 @@ def render():
         pt(b, xb(gv), y, purple, "s", 3.1)
     line(b, 0, 43, 175, 43)
 
-    d.set_ylim(34, 5)
-    txt(d, 0, 9, "Branch count", 6.6, grey)
-    txt(d, 175, 9, "Eligible", 6.6, grey, True, "right")
-    for j, name in enumerate(["median", "maximum"]):
-        y = 14 + j * 6.6
-        txt(d, 0, y, name.capitalize(), 6.8, ink, True)
-        count = 0
-        for k in range(1, 23):
-            xp = 25 + (k - 1) * 5.77
-            (row,) = [r for r in eligible if r["chr"] == f"chr{k}" and r["stratum"] == name]
-            m = row["eligible"]
-            count += m
-            if not j:
-                txt(d, xp + 2.6, 9, k, 6.1, grey, False, "center")
-            color = ["#E5EBEF", "#CCE2E0", "#AFD6D0", "#83C3BA", "#3C9389", "#207A71", green][m]
-            bar(d, xp, y - 2.9, 5.2, 5.75, color)
-            txt(d, xp + 2.6, y, m, 6.6, "white" if m > 3 else ink, True, "center")
-        assert count == [130, 58][j]
-        txt(d, 175, y, f"{count} / 132", 7, ink, True, "right")
-    txt(d, 0, 27.2, "Autosome numbers above each column", 6.4, grey)
-    txt(d, 175, 27.2, "Eligible haplotypes per window, out of six", 6.4, grey, False, "right")
-    txt(d, 0, 32.1, f"{sum(counts.values()):,} native CpGs", 6.9, ink, True)
-    txt(
-        d,
-        175,
-        32.1,
-        f"{counts['concordant']:,} same reference CpG     /     {counts['unmapped']} without a conserved pair     /     {counts['disagree']} placement-sensitive",
-        6.6,
-        ink,
-        False,
-        "right",
-    )
-
+    compare(d)
     fig.canvas.draw()
     # Each panel shares both horizontal edges. Measure the discrepancy in points.
     edges = np.array([(ax.get_position().x0, ax.get_position().x1) for ax in fig.axes])
@@ -337,8 +425,8 @@ def main():
     OUTPUT.mkdir(exist_ok=True)
     fig = render()
     fig.savefig(OUTPUT / "Figure1.png", dpi=300)
-    fig.savefig(OUTPUT / "Figure1.pdf", dpi=600)
-    fig.savefig(OUTPUT / "Figure1.svg")
+    fig.savefig(OUTPUT / "Figure1.pdf", dpi=600, metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(OUTPUT / "Figure1.svg", metadata={"Date": None})
     fig.savefig(OUTPUT / "Figure1.tiff", dpi=600, pil_kwargs={"compression": "tiff_lzw"})
     plt.close(fig)
     print("Wrote Figure1 and source tables to", OUTPUT)

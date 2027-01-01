@@ -11,14 +11,25 @@ ITEMS = {p.parent.name: p for subdir in ("figures", "tables", "analyses")
 
 
 def verify():
+    expected = {p.relative_to(ROOT).as_posix()
+                for group in ("analyses", "figures", "tables")
+                for pattern in ("*/input/**/*", "*/preview.png", "*/reference.tsv")
+                for p in (ROOT / group).glob(pattern) if p.is_file() and not p.name.startswith(".")}
     for line in (ROOT / "SHA256SUMS").read_text().splitlines():
         digest, relative = line.split("  ", 1)
+        if relative not in expected:
+            raise SystemExit(f"Missing, repeated or unexpected file: {relative}")
+        expected.remove(relative)
         if hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() != digest:
             raise SystemExit(f"File checksum mismatch: {relative}")
+    if expected:
+        raise SystemExit(f"Unlisted input or reference: {sorted(expected)[0]}")
     print("All reference files and analysis inputs match.", flush=True)
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Run without -O. Reproduction checks require Python assertions.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("items", nargs="*", help="Item names, as printed by --list")
     group = parser.add_mutually_exclusive_group()

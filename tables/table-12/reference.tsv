@@ -2,8 +2,12 @@ Outcome	Eligible	All shifts	Within 8 bp	Loci, all shifts
 CpG membership changed	3,980	1,738 (43.7%)	1,374 (34.5%)	48/88
 Equal count, different CpGs	3,980	1,365 (34.3%)	1,001 (25.2%)	39/88
 Mean 5mC changed	3,833	1,644 (42.9%)	1,289 (33.6%)	48/88
-5mC range ≥1 pp	3,833	1,136 (29.6%)	638 (16.6%)	43/88
-5mC range ≥5 pp	3,833	369 (9.6%)	70 (1.8%)	32/88
+Any pair, ≥1 pp	3,833	1,136 (29.6%)	638 (16.6%)	43/88
+Equal count, ≥1 pp	3,833	1,024 (26.7%)	471 (12.3%)	37/88
+Graph, equal count, ≥1 pp	3,833	866 (22.6%)	320 (8.3%)	37/88
+Any pair, ≥5 pp	3,833	369 (9.6%)	70 (1.8%)	32/88
+Equal count, ≥5 pp	3,833	354 (9.2%)	56 (1.5%)	30/88
+Graph, equal count, ≥5 pp	3,833	251 (6.5%)	36 (0.9%)	27/88
 ONT accessibility changed	397	98 (24.7%)	86 (21.7%)	42/78
 PacBio accessibility changed	347	113 (32.6%)	106 (30.5%)	47/75
 Kinnex overlap changed	597	4 (0.7%)	1 (0.2%)	3/80
