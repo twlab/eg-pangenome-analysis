@@ -1,14 +1,16 @@
 # Epigenomic signals on human pangenome paths
 
-Reproduce the figures and tables for the [WashU Epigenome Browser](https://github.com/twlab/eg3) pangenome study. Each folder has a README describing the question, inputs, script, expected results and limits. All analyses run offline from the included measurements. No graph download, browser build or account is required.
+Reproduce the figures and tables for the [WashU Epigenome Browser](https://github.com/twlab/eg3) pangenome study. Each folder has a README describing the question, inputs, script, expected results and limits. The default analyses run offline from the included measurements. No graph download, browser build or account is required.
 
 **Start with [Figure 1](figures/figure-1/).** Moving a 178 bp insertion boundary at *MICB* leaves 15 CpGs in the interval but exchanges two of them. Mean methylation changes from 6.97% to 4.78%. [Table 11](tables/table-11/) traces the individual sites. [Table 12](tables/table-12/) extends the comparison to 88 loci.
+
+**Two further checks** · [Figure 1d and Table 12](tables/table-12/) count 866 of 3,833 complete observations where an alternative boundary could change mean methylation by at least one percentage point while keeping the graph’s CpG count. Restricting placements to within eight bases reduces that count to 320. These are possible changes at selected loci. The [SVA audit](analyses/sva-links/) asks whether EG3 matches the correct sites across a 40-base shift.
 
 [Interactive tutorial](https://github.com/twlab/eg-pangenome-demo) · [Path index builder](https://github.com/twlab/gbz-pathindex) · [Data sources and software revisions](SOURCES.md)
 
 ## Reproduce the results
 
-Use Python 3.11 from the project root. For a quick check, `python run.py --verify` and the [chromosome 5 replay check](analyses/chr5-replay/) use only the standard library.
+Use Python 3.11 from the project root. For a quick check without installing packages, run `python run.py --verify` followed by `python run.py table-11 table-12 sva-links chr5-replay`. For all graphics, install the pinned dependencies below.
 
 ```sh
 python3.11 -m venv .venv
@@ -36,6 +38,7 @@ Each script writes to its own ignored `output/` directory. Run without `-O` so n
 | [S7](figures/figure-s7/) | What changes at the PTPRN2 insertion? | [PNG](figures/figure-s7/preview.png) |
 | [S8](figures/figure-s8/) | How do paired differences vary across eight Alu loci? | [PNG](figures/figure-s8/preview.png) |
 | [S9](figures/figure-s9/) | How sensitive is the chromosome 5 comparison to the site at −5? | [PNG](figures/figure-s9/preview.png) |
+| [S10](figures/figure-s10/) | Which windows allow comparison of graph and pairwise CpG assignments? | [PNG](figures/figure-s10/preview.png) |
 
 ## Supplementary tables
 
@@ -58,6 +61,15 @@ Each script writes to its own ignored `output/` directory. Run without `-O` so n
 ## Additional verification
 
 [Chromosome 5 replay](analyses/chr5-replay/) compares the two saved browser lane orders with the calculations in Figure 2 and S9. It checks 766 paired observations and two CpG losses in 96 donors. A lane swap tests the sign convention. It does not add a donor.
+
+[Chromosome 20 SVA](analyses/sva-links/) verifies the saved EG3 readouts against 99 profiles from [Figure S6](figures/figure-s6/). All 82 shared CpGs link, including 45 shifted by 40 bases. Three longer-only sites remain unpaired. The 799,596 software selections reuse two walks at one locus. An optional Node.js test invokes the pinned EG3 linker directly on the archived graph keys.
+
+For focused tests of boundary membership, missing scores and partner assignment, run the following from this directory.
+
+```sh
+python tables/table-12/test_sensitivity.py
+python analyses/sva-links/test_links.py
+```
 
 ## Scope
 

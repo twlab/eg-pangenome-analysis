@@ -1,0 +1,14 @@
+{
+  "node": "v22.16.0",
+  "esbuild": "0.25.12",
+  "pins": 799596,
+  "matched": 785232,
+  "unmatched": 14364,
+  "same": 354312,
+  "shifted": 430920,
+  "other": 0,
+  "numeric": 785232,
+  "missing": 14364,
+  "pairedZero": 1276,
+  "digest": "3056702f2cc7bc7b598cfca536e680d96b91b28e7b5b43f2f97e4a8dd3d0b1cd"
+}

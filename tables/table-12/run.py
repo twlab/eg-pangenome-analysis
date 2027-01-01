@@ -8,19 +8,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from _shared import publish, read, require
 from _shared.profiles import paths
-
-
-def methylation(calls, width, shifts):
-    # Represent each site by its offset, including when it has no measurement.
-    sets = {tuple(x for x in calls if k <= x and x + 2 <= k + width) for k in shifts}
-    require(all(sets), "Empty CpG panel")
-    changed = len(sets) > 1
-    swap = len({len(s) for s in sets}) < len(sets)
-    if None in calls.values():
-        return changed, swap
-    means = [fsum(calls[x] for x in panel) / len(panel) for panel in sets]
-    spread = max(means) - min(means)
-    return changed, swap, spread >= 1e-9, spread >= 1, spread >= 5
+from sensitivity import methylation_rows
+from verify import verify
 
 
 def accessibility(segments, width, shifts):
@@ -72,36 +61,21 @@ def summarize(name, events):
 
 def main():
     labels = [
-        "CpG membership changed",
-        "Equal count, different CpGs",
-        "Mean 5mC changed",
-        "5mC range ≥1 pp",
-        "5mC range ≥5 pp",
         "ONT accessibility changed",
         "PacBio accessibility changed",
         "Kinnex overlap changed",
     ]
     events = [[] for _ in labels]
-    calls = defaultdict(dict)
-    for r in read(HERE / "input/cpg.tsv"):
-        group = calls[r["locus"], r["path"]]
-        pos = int(r["offset0"])
-        require(pos not in group, "Repeated CpG")
-        group[pos] = float(r["percent"]) if r["percent"] else None
     by_path = assays()
     bounds = paths()
-    require(
-        calls.keys() == bounds.keys() and by_path.keys() <= bounds.keys(), "Path keys disagree"
-    )
-    for key, p in bounds.items():
+    require(by_path.keys() <= bounds.keys(), "Path keys disagree")
+    rows = methylation_rows(bounds, HERE / "output")
+    for key, tracks in by_path.items():
+        p = bounds[key]
         width = p.end - p.start
         cuts = [range(p.lo, p.hi + 1), range(max(p.lo, -8), min(p.hi, 8) + 1)]
         # Both columns use the full-range eligibility rule, even for shifts within 8 bp.
-        results = [methylation(calls[key], width, shifts) for shifts in cuts]
-        for i, (full, local) in enumerate(zip(*results)):
-            events[i].append((p.locus, full, local))
-        tracks = by_path[key]
-        for i, platform in enumerate(("ONT", "PacBio"), 5):
+        for i, platform in enumerate(("ONT", "PacBio")):
             if platform in tracks:
                 full, local = (
                     accessibility(tracks[platform], width, shifts) for shifts in cuts
@@ -112,11 +86,12 @@ def main():
         if "plus" in tracks or "minus" in tracks:
             records = tracks["plus"] + tracks["minus"]
             full, local = (overlap(records, width, shifts) for shifts in cuts)
-            events[7].append((p.locus, full, local))
-    rows = [summarize(name, data) for name, data in zip(labels, events)]
+            events[2].append((p.locus, full, local))
+    rows.extend(summarize(name, data) for name, data in zip(labels, events))
     publish(
         HERE, ["Outcome", "Eligible", "All shifts", "Within 8 bp", "Loci, all shifts"], rows
     )
+    verify(HERE / "output")
 
 
 if __name__ == "__main__":

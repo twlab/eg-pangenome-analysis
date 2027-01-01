@@ -26,4 +26,8 @@ python run.py
 
 The scripts check 8,118 measurements from 99 donors and recompute the unweighted means. Of 82 shared CpGs, 37 retain their offset and 45 shift by 40 bp. The scripts test the 27 candidate gap placements against the graph pairs, identify 18 consistent placements and recalculate the error reductions. For the 80 sites within the repeat the reductions are 46.8% and 53.5% in the two sets.
 
+## Related check
+
+[The EG3 link audit](../../analyses/sva-links/) checks all 82 shared sites and three sites found only on the longer path. It reconstructs the saved readouts from the public measurements and includes an optional rerun of the EG3 matching code.
+
 ![Offset differences and two sets of group mean methylation profiles across 82 shared CpGs.](preview.png)
